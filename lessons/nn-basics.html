@@ -1,0 +1,155 @@
+<div class="lesson">
+
+        <h2>Neural Network Basics</h2>
+    
+        <p class="lessonIntro">
+            Neural networks approximate complex functions by composing linear transformations
+            with nonlinear activation functions.
+        </p>
+    
+        <!-- ========================= -->
+        <!-- EASY DEPTH -->
+        <!-- ========================= -->
+        <section class="depth" data-depth="easy">
+            <h3>Big picture (Easy)</h3>
+    
+            <p>
+                A neural network is just a stack of layers.
+                Each layer takes numbers in, mixes them, and squashes the result.
+            </p>
+    
+            <div class="callout">
+                <strong>Key idea:</strong> learning = adjusting weights so predictions improve.
+            </div>
+    
+            <ul>
+                <li>Inputs → weighted sums → activation</li>
+                <li>Stack many layers = more expressive power</li>
+                <li>Training nudges weights in the “right” direction</li>
+            </ul>
+        </section>
+    
+        <!-- ========================= -->
+        <!-- FULL DEPTH -->
+        <!-- ========================= -->
+        <section class="depth" data-depth="full">
+            <h3>Formal definition (Full)</h3>
+    
+            <p>
+                A feedforward neural network defines a function
+                <code>f(x; θ)</code> as a composition of affine maps and nonlinearities:
+            </p>
+    
+            <pre><code>a⁽⁰⁾ = x
+    z⁽ˡ⁾ = W⁽ˡ⁾ a⁽ˡ⁻¹⁾ + b⁽ˡ⁾
+    a⁽ˡ⁾ = σ(z⁽ˡ⁾)
+    </code></pre>
+    
+            <p>
+                Training minimizes empirical risk:
+            </p>
+    
+            <pre><code>argmin_θ (1/n) Σ L(f(xᵢ; θ), yᵢ)
+    </code></pre>
+    
+            <p>
+                Gradients are computed efficiently using backpropagation,
+                which applies the chain rule layer by layer.
+            </p>
+    
+            <ul>
+                <li>Nonlinearity prevents collapse into linear regression</li>
+                <li>Depth trades bias for variance</li>
+                <li>Optimization ≠ generalization</li>
+            </ul>
+        </section>
+    
+        <!-- ========================= -->
+        <!-- CODE EXAMPLE -->
+        <!-- ========================= -->
+        <section class="codeBlock">
+            <div class="codeHeader">
+                <h3>Example: single-layer network</h3>
+                <div class="codeHeader__meta">
+                    Forward pass + gradient update
+                </div>
+            </div>
+    
+            <!-- PYTHON -->
+            <pre class="codePane" data-lang="python"><code>
+    import numpy as np
+    
+    # Single neuron: y = relu(wx + b)
+    def relu(z):
+            return np.maximum(0, z)
+    
+    def relu_grad(z):
+            return (z > 0).astype(float)
+    
+    x = np.array([1.0, 2.0])
+    y_true = 1.0
+    
+    w = np.array([0.1, -0.2])
+    b = 0.0
+    lr = 0.05
+    
+    for step in range(10):
+            z = w @ x + b
+            y = relu(z)
+            loss = (y - y_true) ** 2
+    
+            # gradients
+            dL_dy = 2 * (y - y_true)
+            dL_dz = dL_dy * relu_grad(z)
+            dL_dw = dL_dz * x
+            dL_db = dL_dz
+    
+            w -= lr * dL_dw
+            b -= lr * dL_db
+    
+            print(step, round(loss, 4))
+    </code></pre>
+    
+            <!-- R -->
+            <pre class="codePane" data-lang="r"><code>
+    relu &lt;- function(z) pmax(0, z)
+    relu_grad &lt;- function(z) ifelse(z > 0, 1, 0)
+    
+    x &lt;- c(1, 2)
+    y_true &lt;- 1
+    
+    w &lt;- c(0.1, -0.2)
+    b &lt;- 0
+    lr &lt;- 0.05
+    
+    for (step in 0:9) {
+        z &lt;- sum(w * x) + b
+        y &lt;- relu(z)
+        loss &lt;- (y - y_true)^2
+    
+        dL_dy &lt;- 2 * (y - y_true)
+        dL_dz &lt;- dL_dy * relu_grad(z)
+        dL_dw &lt;- dL_dz * x
+        dL_db &lt;- dL_dz
+    
+        w &lt;- w - lr * dL_dw
+        b &lt;- b - lr * dL_db
+    
+        print(c(step, round(loss, 4)))
+    }
+    </code></pre>
+        </section>
+    
+        <!-- ========================= -->
+        <!-- TAKEAWAYS -->
+        <!-- ========================= -->
+        <section class="takeaways">
+            <h3>Takeaways</h3>
+            <ul>
+                <li>Neural nets are compositions of simple functions</li>
+                <li>Backprop = efficient chain rule</li>
+                <li>Depth increases expressivity but complicates optimization</li>
+            </ul>
+        </section>
+    
+    </div>

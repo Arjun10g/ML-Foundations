@@ -1,0 +1,430 @@
+<div class="lesson tex-process">
+
+    <h2>Linear Algebra</h2>
+  
+    <p class="lessonIntro">
+      Linear algebra is the language of statistical learning because learning is geometric:
+      data are points, parameters are directions, prediction is projection, and error is distance.
+    </p>
+  
+    <!-- ========================= -->
+    <!-- EASY DEPTH -->
+    <!-- ========================= -->
+    <section class="depth" data-depth="easy">
+      <h3>1) Why linear algebra shows up everywhere (Easy)</h3>
+  
+      <p>
+        Statistical learning is about functions that map inputs to outputs:
+        $f:\mathbb{R}^p \rightarrow \mathbb{R}^k$.
+        Linear algebra gives you a compact way to represent data, a geometric way to think, and tools to optimize.
+      </p>
+  
+      <div class="callout">
+        <strong>Unifying idea:</strong>
+        Data = points, parameters = directions, learning = moving along directions, regularization = controlling lengths.
+      </div>
+  
+      <p>
+        Almost every model can be viewed as:
+        $$\text{prediction} = \text{linear structure} + \text{nonlinearity} + \text{noise}.$$
+        Linear algebra is the “linear structure” part.
+      </p>
+  
+      <h3>2) Vectors are geometry (not arrays)</h3>
+  
+      <p>
+        Stop thinking “a vector is a list.” Start thinking:
+      </p>
+      <ul>
+        <li><strong>Point:</strong> a location in space (an observation)</li>
+        <li><strong>Direction:</strong> an arrow you can move along (a change)</li>
+        <li><strong>Coordinates:</strong> numbers relative to a basis (a representation)</li>
+      </ul>
+  
+      <p>
+        One observation with features (age, income, education) is a point:
+        $$x = \begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix} \in \mathbb{R}^3.$$
+        If you have $p$ features, you live in $\mathbb{R}^p$ whether or not you can visualize it.
+      </p>
+  
+      <h3>3) Operations that power ML (Easy)</h3>
+  
+      <ul>
+        <li>
+          <strong>Addition:</strong> $x+y$ = combine effects (signals add)
+        </li>
+        <li>
+          <strong>Scaling:</strong> $\alpha x$ = step size / learning rate / shrinkage
+        </li>
+        <li>
+          <strong>Length:</strong> $\|x\|_2$ = distance from origin (size of effect)
+        </li>
+        <li>
+          <strong>Dot product:</strong> $x^\top y$ = alignment (similarity)
+        </li>
+      </ul>
+  
+      <p>
+        The geometric mental model:
+        <strong>learning = moving in parameter space in a direction suggested by gradients.</strong>
+      </p>
+    </section>
+
+      <!-- ========================= -->
+<!-- FULL DEPTH -->
+<!-- ========================= -->
+<section class="depth" data-depth="full">
+    <h3>1) Linear algebra: the objects and rules that everything uses</h3>
+  
+    <p>
+      Linear algebra is the math of <strong>vector spaces</strong> and <strong>linear maps</strong>.
+      Statistical learning lives inside this world because inputs, outputs, parameters, gradients, and errors are all vectors.
+      A learning problem is a function between vector spaces:
+      $$f:\mathbb{R}^p \rightarrow \mathbb{R}^k.$$
+      The dimension $p$ is the number of input degrees of freedom (features), and $k$ is the number of output degrees of freedom
+      (one value for regression, many values for multi-class, many outputs for multi-task).
+    </p>
+  
+    <p>
+      Linear algebra gives you a small set of core mathematical primitives that everything reduces to:
+    </p>
+  
+    <ul>
+      <li><strong>Vectors</strong> (elements of a space, e.g., $x \in \mathbb{R}^p$)</li>
+      <li><strong>Matrices</strong> (linear maps, e.g., $X:\mathbb{R}^p \rightarrow \mathbb{R}^n$)</li>
+      <li><strong>Inner products</strong> (alignment + angles, e.g., $x^\top y$)</li>
+      <li><strong>Norms</strong> (lengths + distances, e.g., $\|x\|_2$)</li>
+      <li><strong>Subspaces</strong> (sets closed under linear combination)</li>
+      <li><strong>Projections</strong> (best approximation inside a subspace)</li>
+      <li><strong>Spectral structure</strong> (eigenvalues/eigenvectors; principal directions)</li>
+    </ul>
+  
+    <p>
+      Once these are mastered, “models” are mostly just different ways of choosing a subspace, defining a distance,
+      and optimizing an objective.
+    </p>
+  
+    <h3>2) Vectors: the fundamental object</h3>
+    <figure class="image">
+        <img
+          src="https://mathinsight.org/media/image/image/vector_2d_coordinates.png"
+          alt="Vector coordinates in 2D"
+        />
+        <figcaption>
+          A vector can be viewed as a point, a direction, or a coordinate representation depending on context.
+        </figcaption>
+      </figure>
+    <p>
+      A vector is an abstract object with <strong>magnitude</strong> and <strong>direction</strong>.
+      Writing a vector as coordinates like $x = (x_1,\dots,x_p)$ is not the vector itself — it is the vector’s representation
+      relative to a chosen basis.
+    </p>
+  
+    <p>
+      In the standard basis of $\mathbb{R}^p$, we write:
+      $$x = \begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_p \end{bmatrix}.$$
+      Each coordinate $x_i$ is “how much” $x$ points along basis direction $e_i$.
+    </p>
+  
+    <h3>2.1) Vector as a point (geometry of data)</h3>
+  
+    <p>
+      If we place the tail of $x$ at the origin, the tip of $x$ is a point in space.
+      This makes geometry possible: we can define length, distance, and neighborhoods.
+    </p>
+  
+    <p>
+      The Euclidean norm (length) is:
+      $\|x\|_2 = \sqrt{\sum_{i=1}^p x_i^2}.$
+
+      <br>
+      The distance between two points $x$ and $y$ is:
+      $d(x,y) = \|x-y\|_2 = \sqrt{\sum_{i=1}^p (x_i-y_i)^2}.$
+    </p>
+  
+    <p>
+    <strong>Two dimensional example.</strong>
+      Let $x=(3,4)$ and $y=(3,0)$.
+      Then $\|x\|_2 = \sqrt{3^2+4^2}=5$.
+      Then $\|y\|_2 = \sqrt{3^2+0^2}=3$.
+      If $y=(3,0)$ then $\|x-y\|_2 = \sqrt{(3-3)^2 + (4-0)^2}=4$.
+    </p>
+  
+    <p>
+      This is the foundation of any method that depends on “closeness”:
+      distances define neighborhoods; neighborhoods define local structure.
+    </p>
+
+
+    <h3>2.2) Vector as a direction (geometry of change)</h3>
+  
+    <p>
+      A vector can also represent a direction you can move along.
+      If $x$ is a direction, then $\alpha x$ means “move in that direction with magnitude scaled by $\alpha$.”
+    </p>
+  
+    <p>
+      Scalar multiplication is:
+      $$\alpha x = \begin{bmatrix} \alpha x_1 \\ \alpha x_2 \\ \vdots \\ \alpha x_p \end{bmatrix}.$$
+      Properties:
+    </p>
+  
+    <ul>
+      <li>If $|\alpha|>1$, the vector stretches (longer, same direction)</li>
+      <li>If $0<|\alpha|<1$, it shrinks (shorter, same direction)</li>
+      <li>If $\alpha<0$, it flips direction</li>
+    </ul>
+  
+    <p>
+      <strong>Directional example.</strong>
+      If $x=(2,1)$, then $3x=(6,3)$ (same direction, longer) and $-x=(-2,-1)$ (opposite direction).
+    </p>
+  
+    <h3>2.3) Vector as coordinates in a basis (representation is not the object)</h3>
+  
+    <p>
+      A basis is a set of vectors $\{e_1,\dots,e_p\}$ such that any vector can be expressed uniquely as a linear combination.
+      In a basis, the vector is:
+      $$x = x_1 e_1 + x_2 e_2 + \cdots + x_p e_p.$$
+    </p>
+  
+    <p>
+      Changing basis changes the coordinates but not the underlying geometric vector.
+      That is why representation learning and dimensionality reduction are ultimately “choose a better basis.”
+    </p>
+  
+    <h3>3) Vector addition: combining effects and displacements</h3>
+  
+    <p>
+      Vector addition is defined coordinate-wise:
+      $$x+y = \begin{bmatrix} x_1+y_1 \\ x_2+y_2 \\ \vdots \\ x_p+y_p \end{bmatrix}.$$
+      Geometrically: place the tail of $y$ at the head of $x$; the result is the combined displacement.
+    </p>
+
+    <figure class="image">
+        <img src="plot1.png" alt="Vector addition from the origin" />
+        <figcaption>
+          Vector addition (Convention A): the vector $x + y$ is obtained by adding coordinates,
+          $(2,1) + (1,-2) = (3,-1)$.
+        </figcaption>
+      </figure>
+      
+  
+    <p>
+      <strong>Example.</strong> If $x=(2,1)$ and $y=(1,-2)$ then $x+y=(3,-1)$.
+      In geometry: move 2 right and 1 up, then move 1 right and 2 down.
+    </p>
+  
+    <p>
+      Linear combinations generalize this:
+      $$\alpha x + \beta y$$
+      describes all points in the plane spanned by $x$ and $y$ (if they are not collinear).
+    </p>
+  
+    <h3>4) Dot product (inner product): the core measurement operation</h3>
+  
+    <p>
+      The dot product is defined algebraically as:
+      $$x^\top y = \sum_{i=1}^p x_i y_i.$$
+      This is not just “multiplying and adding” — it induces geometry on the space.
+    </p>
+  
+    <p>
+      The geometric identity is:
+      $$x^\top y = \|x\|\,\|y\|\cos(\theta),$$
+      where $\theta$ is the angle between $x$ and $y$.
+      So the dot product measures alignment.
+    </p>
+  
+    <ul>
+      <li>If $x^\top y > 0$: vectors point broadly in the same direction</li>
+      <li>If $x^\top y = 0$: vectors are orthogonal (right angle)</li>
+      <li>If $x^\top y < 0$: vectors point broadly opposite directions</li>
+    </ul>
+  
+    <p>
+      <strong>Example.</strong> Let $x=(1,0)$ and $y=(0,1)$.
+      Then $x^\top y = 0$ (orthogonal).
+      Let $x=(1,1)$ and $y=(2,2)$.
+      Then $x^\top y = 4$ and they align perfectly (same direction).
+    </p>
+  
+    <p>
+      The cosine similarity is:
+      $$\cos(\theta) = \frac{x^\top y}{\|x\|\|y\|}.$$
+      This isolates direction (angle) from magnitude (length).
+    </p>
+  
+    <h3>5) Projection: “best approximation” in a direction</h3>
+  
+    <p>
+      Projection answers: how much of $x$ lies along $y$?
+      The projection of $x$ onto $y$ is:
+      $$\text{proj}_y(x) = \frac{x^\top y}{y^\top y}y.$$
+    </p>
+  
+    <p>
+      Why this formula? Because it solves the optimization problem:
+      $$\min_{\alpha \in \mathbb{R}} \|x - \alpha y\|_2^2.$$
+      The minimizing $\alpha$ is $\alpha^\ = \frac{x^\top y}{y^\top y}$.
+    </p>
+  
+    <p>
+      The residual after projection is:
+      $$r = x - \text{proj}_y(x),$$
+      and it satisfies the orthogonality condition:
+      $$y^\top r = 0.$$
+      This “error is orthogonal” fact is the core geometric optimality condition everywhere.
+    </p>
+  
+    <p>
+      <strong>Example.</strong> Let $x=(2,1)$ and $y=(1,0)$.
+      Then $x^\top y = 2$, $y^\top y=1$, so $\text{proj}_y(x)=2(1,0)=(2,0)$.
+      The residual is $r=(0,1)$, and indeed $y^\top r = (1,0)\cdot(0,1)=0$.
+    </p>
+  
+    <h3>6) Matrices: linear maps, not just grids of numbers</h3>
+  
+    <p>
+      A matrix is a linear transformation.
+      If $A \in \mathbb{R}^{m\times p}$, then:
+      $$A:\mathbb{R}^p \rightarrow \mathbb{R}^m,$$
+      and for an input vector $x \in \mathbb{R}^p$, the output is $Ax \in \mathbb{R}^m$.
+    </p>
+  
+    <p>
+      Every matrix defines:
+    </p>
+  
+    <ul>
+      <li><strong>Column space:</strong> $\text{Col}(A)$ = all vectors reachable as $Ax$</li>
+      <li><strong>Null space:</strong> $\text{Null}(A)$ = all $x$ with $Ax=0$</li>
+      <li><strong>Rank:</strong> $\dim(\text{Col}(A))$ = number of independent directions the map preserves</li>
+    </ul>
+  
+    <p>
+      If the columns of $A$ are $a_1,\dots,a_p$, then:
+      $$Ax = x_1 a_1 + x_2 a_2 + \cdots + x_p a_p.$$
+      So multiplying by a matrix is forming a weighted sum of its columns.
+    </p>
+  
+    <h3>7) Subspaces: the “spaces inside the space”</h3>
+  
+    <p>
+      A subspace $S \subseteq \mathbb{R}^n$ is a set closed under linear combinations:
+      if $u,v \in S$ then $\alpha u + \beta v \in S$ for any scalars $\alpha,\beta$.
+    </p>
+  
+    <p>
+      The span of vectors $\{v_1,\dots,v_k\}$ is:
+      $$\text{span}(v_1,\dots,v_k)=\left\{\sum_{i=1}^k \alpha_i v_i \right\}.$$
+      This describes all vectors you can build from those directions.
+    </p>
+  
+    <p>
+      In data problems, the key subspace is the column space of the data matrix.
+    </p>
+  
+    <h3>8) Least squares: projection onto a subspace</h3>
+  
+    <p>
+      Given $X \in \mathbb{R}^{n\times p}$ and a target $y \in \mathbb{R}^n$,
+      ordinary least squares solves:
+      $$\hat{\beta}=\arg\min_{\beta \in \mathbb{R}^p}\|y - X\beta\|_2^2.$$
+    </p>
+  
+    <p>
+      Geometrically, $X\beta$ lives in the column space $\text{Col}(X)$.
+      So the problem is:
+      <strong>find the point in $\text{Col}(X)$ closest to $y$</strong>.
+      That is exactly a projection.
+    </p>
+  
+    <p>
+      The residual is:
+      $$r = y - X\hat{\beta},$$
+      and the optimality condition (normal equations) is:
+      $$X^\top r = 0.$$
+      This means the residual is orthogonal to every column of $X$,
+      i.e., orthogonal to the entire fitted subspace.
+    </p>
+  
+    <p>
+      If $X^\top X$ is invertible, then:
+      $$\hat{\beta}=(X^\top X)^{-1}X^\top y.$$
+      This is a purely linear-algebraic formula.
+    </p>
+  
+    <h3>9) Eigenvalues and eigenvectors: principal directions of a matrix</h3>
+  
+    <p>
+      Eigenvectors describe directions that a matrix stretches without rotating.
+      For a square matrix $A \in \mathbb{R}^{p\times p}$,
+      an eigenvector $v \neq 0$ and eigenvalue $\lambda$ satisfy:
+      $$Av = \lambda v.$$
+    </p>
+  
+    <p>
+      Interpretation:
+    </p>
+  
+    <ul>
+      <li>$v$ is a special direction</li>
+      <li>$\lambda$ is the stretch factor along that direction</li>
+    </ul>
+  
+    <p>
+      For symmetric matrices (common in learning), eigenvectors form an orthonormal basis.
+      This makes eigen-decomposition a “basis selection” method:
+      $$A = V\Lambda V^\top.$$
+    </p>
+  
+    <p>
+      <strong>Example (2D).</strong>
+      If $A=\begin{bmatrix}2&0\\0&1\end{bmatrix}$, then $(1,0)$ is an eigenvector with $\lambda=2$
+      and $(0,1)$ is an eigenvector with $\lambda=1$.
+      The matrix stretches the $x$-axis twice as much as the $y$-axis.
+    </p>
+  
+    <h3>10) Tying this to statistical learning (context at the end)</h3>
+  
+    <p>
+      Once the linear algebra is understood, machine learning is mostly a re-labeling of these concepts:
+    </p>
+  
+    <ul>
+      <li><strong>Data</strong> $\rightarrow$ points (vectors) in $\mathbb{R}^p$</li>
+      <li><strong>Similarity</strong> $\rightarrow$ distances $\|x-y\|$ and angles via $x^\top y$</li>
+      <li><strong>Linear prediction</strong> $\rightarrow$ inner products $x^\top \beta$ and matrix products $X\beta$</li>
+      <li><strong>Training</strong> $\rightarrow$ optimization in parameter space (moving along directions)</li>
+      <li><strong>Least squares</strong> $\rightarrow$ projection onto $\text{Col}(X)$</li>
+      <li><strong>PCA</strong> $\rightarrow$ eigenvectors of covariance (choose a variance-aligned basis)</li>
+      <li><strong>Regularization</strong> $\rightarrow$ controlling norms (discouraging large vectors)</li>
+    </ul>
+  
+    <p>
+      A broad template for many models is:
+      $$\hat{y} = g(X\beta).$$
+      The “learning” often happens by choosing $\beta$ so that $X\beta$ lands in the right subspace,
+      with regularization controlling the geometry via norms and eigen-structure.
+    </p>
+  
+    <p>
+      If you internalize: <strong>inner products measure alignment, norms measure size, and projections give optimal approximations</strong>,
+      then regression, classification, PCA, kernels, and neural networks become different ways of using the same linear-algebraic geometry.
+    </p>
+
+    <h3>Vector App</h3>
+
+    <div class="iframe-wrapper">
+      <iframe
+        src="https://vector-app.onrender.com/"
+        title="Embedded lesson"
+        loading="lazy"
+        referrerpolicy="no-referrer"
+        allowfullscreen
+      ></iframe>
+    </div>
+
+  </section>
+  

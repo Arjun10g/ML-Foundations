@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Foundations</title>
+    <link rel="stylesheet" href="index.css">
+<!-- ✅ Put this in <head> BEFORE loading MathJax.js -->
+    <script type="text/x-mathjax-config">
+        MathJax.Hub.Config({
+          extensions: ["tex2jax.js"],
+          jax: ["input/TeX", "output/HTML-CSS"],
+          tex2jax: {
+            inlineMath: [['$', '$']],
+            displayMath: [['$$', '$$']],
+            processEscapes: true,
+            // Prevent MathJax from trying to parse inside code blocks:
+            ignoreClass: "tex-ignore",
+            processClass: "tex-process",
+            skipTags: ["script","noscript","style","textarea","pre","code"]
+          },
+          "HTML-CSS": { scale: 90 }
+        });
+      </script>
+      
+      <!-- ✅ Load MathJax v2 AFTER the config -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_HTML"></script>
+      
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.5/gsap.min.js" integrity="sha512-cOH8ndwGgPo+K7pTvMrqYbmI8u8k6Sho3js0gOqVWTmQMlLIi6TbqGWRTpf1ga8ci9H3iPsvDLr4X7xwhC/+DQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.5/ScrollTrigger.min.js" integrity="sha512-AMl4wfwAmDM1lsQvVBBRHYENn1FR8cfOTpt8QVbb/P55mYOdahHD4LmHM1W55pNe3j/3od8ELzPf/8eNkkjISQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/Observer.min.js" integrity="sha512-7xTD1meeGGoAzwZKA0Z8YelV3qAvRltuwACWXpnxtneF7VAMztOTAi3t4laVSaE4Znq4LMPeGUIYWEvKEk5r3Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/Draggable.min.js" integrity="sha512-S6SXKUZ11xkCoD/UuhdXG4B4iiCXng+xW2KCx0lgfQqmdqtjqGgm4WChdYIhO1F/CmH21vnkSUvPEgXNgDwkjg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="index.js" defer></script>
+</head>
+<body>
+      <!-- Ambient background layer -->
+      <div class="bg">
+        <div class="bg__grid"></div>
+        <div class="bg__glow bg__glow--a"></div>
+        <div class="bg__glow bg__glow--b"></div>
+        <div class="bg__noise" aria-hidden="true"></div>
+      </div>
+    
+      <div class="layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" data-state="open" aria-label="Course navigation">
+          <div class="sidebar__top">
+            <button class="burger" type="button" aria-label="Toggle sidebar" aria-expanded="true">
+              <span></span><span></span><span></span>
+            </button>
+    
+            <div class="brand">
+              <div class="brand__mark" aria-hidden="true">
+                <span class="dot"></span>
+                <span class="ring"></span>
+              </div>
+              <div class="brand__text">
+                <div class="brand__title">ML Foundations</div>
+                <div class="brand__sub">notes • visuals • drills</div>
+              </div>
+            </div>
+          </div>
+    
+          <div class="sidebar__search">
+            <input class="search" type="search" placeholder="Search topics…" />
+            <div class="kbd" aria-hidden="true">⌘K</div>
+          </div>
+    
+          <nav class="nav" aria-label="Sections">
+            <div class="nav__pill" aria-hidden="true"></div>
+    
+            <button class="nav__item is-active" data-page="intro" data-progress="12" type="button">
+              <span class="nav__icon">✦</span>
+              <span class="nav__label">Start Here</span>
+              <span class="nav__meta">overview</span>
+            </button>
+    
+            <div class="nav__group">
+              <div class="nav__groupTitle">Math Primer</div>
+              <button class="nav__item" data-page="linear-algebra" data-progress="25" type="button">
+                <span class="nav__icon">⟂</span>
+                <span class="nav__label">Linear Algebra</span>
+                <span class="nav__meta">vectors</span>
+              </button>
+              <button class="nav__item" data-page="calculus" data-progress="35" type="button">
+                <span class="nav__icon">∂</span>
+                <span class="nav__label">Calculus</span>
+                <span class="nav__meta">gradients</span>
+              </button>
+              <button class="nav__item" data-page="probability" data-progress="45" type="button">
+                <span class="nav__icon">𝛑</span>
+                <span class="nav__label">Probability</span>
+                <span class="nav__meta">randomness</span>
+              </button>
+            </div>
+    
+            <div class="nav__group">
+              <div class="nav__groupTitle">Core ML</div>
+              <button class="nav__item" data-page="supervised" data-progress="60" type="button">
+                <span class="nav__icon">◎</span>
+                <span class="nav__label">Supervised</span>
+                <span class="nav__meta">loss</span>
+              </button>
+              <button class="nav__item" data-page="unsupervised" data-progress="70" type="button">
+                <span class="nav__icon">◌</span>
+                <span class="nav__label">Unsupervised</span>
+                <span class="nav__meta">structure</span>
+              </button>
+              <button class="nav__item" data-page="optimization" data-progress="80" type="button">
+                <span class="nav__icon">⤢</span>
+                <span class="nav__label">Optimization</span>
+                <span class="nav__meta">SGD</span>
+              </button>
+            </div>
+    
+            <div class="nav__group">
+              <div class="nav__groupTitle">Neural Nets</div>
+              <button class="nav__item" data-page="nn-basics" data-progress="90" type="button">
+                <span class="nav__icon">⚡</span>
+                <span class="nav__label">NN Basics</span>
+                <span class="nav__meta">backprop</span>
+              </button>
+              <button class="nav__item" data-page="training" data-progress="95" type="button">
+                <span class="nav__icon">⟳</span>
+                <span class="nav__label">Training Loops</span>
+                <span class="nav__meta">epochs</span>
+              </button>
+            </div>
+          </nav>
+    
+          <div class="sidebar__bottom">
+            <div class="progressCard">
+              <div class="progressCard__left">
+                <div class="progressCard__title">Progress</div>
+                <div class="progressCard__sub">auto-updates by lesson</div>
+              </div>
+    
+              <div class="progressRing" aria-label="Progress ring">
+                <svg viewBox="0 0 44 44" class="ringSvg">
+                  <circle class="ringBg" cx="22" cy="22" r="18"></circle>
+                  <circle class="ringFg" cx="22" cy="22" r="18"></circle>
+                </svg>
+                <div class="ringText">0%</div>
+              </div>
+            </div>
+    
+            <button class="cta" type="button">
+              <span class="cta__spark" aria-hidden="true"></span>
+              <span class="cta__label">Add Lesson</span>
+              <span class="cta__meta">+</span>
+            </button>
+          </div>
+        </aside>
+    
+        <!-- MAIN CONTENT -->
+        <main class="main" aria-label="Content">
+          <header class="topbar">
+            <div class="crumbs">
+              <span class="crumbs__dot" aria-hidden="true"></span>
+              <span class="crumbs__text" id="crumbsText">Start Here</span>
+            </div>
+    
+            <div class="topbar__actions">
+              <button class="chip" type="button" data-action="focus">Focus Mode</button>
+              <button class="chip" type="button" data-action="theme">Toggle Glow</button>
+            </div>
+          </header>
+    
+          <section class="content">
+            <h1 id="pageTitle">Start Here</h1>
+            <p class="lede">
+              Lessons load from <code>lessons/&lt;page&gt;.html</code> with caching + smooth transitions.
+              Use the toggles to switch depth and code language.
+            </p>
+    
+            <!-- LESSON OPTIONS BAR (stays fixed across lesson swaps) -->
+            <div class="lessonOptions" role="region" aria-label="Lesson options">
+              <!-- Depth toggle -->
+              <div class="toggleCard" data-toggle="depth" aria-label="Depth toggle">
+                <div class="toggleCard__label">
+                  <div class="toggleCard__title">Depth</div>
+                  <div class="toggleCard__sub">Easy vs full detail</div>
+                </div>
+    
+                <div class="segmented" role="tablist" aria-label="Depth selector">
+                  <button class="segmented__btn is-on" type="button" data-depth="easy" role="tab" aria-selected="true">Easy</button>
+                  <button class="segmented__btn" type="button" data-depth="full" role="tab" aria-selected="false">Full</button>
+                  <span class="segmented__pill" aria-hidden="true"></span>
+                </div>
+              </div>
+    
+              <!-- Language toggle -->
+              <div class="toggleCard" data-toggle="lang" aria-label="Language toggle">
+                <div class="toggleCard__label">
+                  <div class="toggleCard__title">Code</div>
+                  <div class="toggleCard__sub">Python vs R</div>
+                </div>
+    
+                <div class="segmented" role="tablist" aria-label="Language selector">
+                  <button class="segmented__btn is-on" type="button" data-lang="python" role="tab" aria-selected="true">Python</button>
+                  <button class="segmented__btn" type="button" data-lang="r" role="tab" aria-selected="false">R</button>
+                  <span class="segmented__pill" aria-hidden="true"></span>
+                </div>
+              </div>
+            </div>
+    
+            <!-- WHERE LESSON HTML GETS INJECTED -->
+            <div id="lessonRoot"></div>
+          </section>
+        </main>
+      </div>
+    
+      <!-- Fancy cursor blob -->
+      <div class="cursorBlob" aria-hidden="true"></div>
+    
+
+    
+</body>
+</html>
